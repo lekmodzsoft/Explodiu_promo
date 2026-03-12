@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>achadinhos do Explodiu na net 🧨</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4ece4;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #f4ece4;
+            padding: 20px 16px 30px;
+        }
+
+        /* cabeçalho */
+        .brand {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .brand h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #3f2a1a, #c55f2a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand h1 i {
+            font-size: 2.5rem;
+            background: none;
+            -webkit-text-fill-color: #ff914d;
+        }
+
+        .brand p {
+            color: #8b6f58;
+            font-size: 1rem;
+            margin-top: 5px;
+            letter-spacing: 0.3px;
+        }
+
+        /* abas lado a lado - somente ícones */
+        .tabs-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: nowrap;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 18px -8px rgba(0,0,0,0.1);
+            border: none;
+        }
+
+        .tab img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .tab.active {
+            background: #ffe6d8;
+            box-shadow: 0 12px 20px -10px #ff914d;
+        }
+
+        #tab-shopee.active {
+            background: #ffdad2;
+        }
+
+        #tab-mercado.active {
+            background: #fff3c9;
+        }
+
+        #tab-tiktok.active {
+            background: #ffe6f0;
+        }
+
+        /* barra de busca */
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 50px;
+            padding: 8px 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .search-box i {
+            color: #b28b70;
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            font-size: 1rem;
+            padding: 10px 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-box input::placeholder {
+            color: #b8a089;
+        }
+
+        /* grid de produtos */
+        .product-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .product-grid.active {
+            display: grid;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 24px;
+            padding: 16px 10px 14px;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: none;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 22px -10px rgba(238, 77, 45, 0.15);
+        }
+
+        .product-card.hidden {
+            display: none;
+        }
+
+        .store-logo {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .store-logo img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .product-icon {
+            font-size: 2.4rem;
+            color: #ac8267;
+            margin-bottom: 6px;
+        }
+
+        .product-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2f1f12;
+            margin: 6px 0 4px;
+            line-height: 1.3;
+            min-height: 2.4rem;
+            padding-right: 20px; /* espaço para a logo */
+        }
+
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ee4d2d;
+            margin: 4px 0 8px;
+        }
+
+        .product-price::before {
+            content: "R$ ";
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #997f69;
+        }
+
+        .btn-buy {
+            display: inline-block;
+            background: #ee4d2d;
+            color: white;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.75rem;
+            width: 100%;
+            transition: background 0.2s;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-buy i {
+            margin-right: 4px;
+            font-size: 0.7rem;
+        }
+
+        .btn-buy:hover {
+            background: #c23b1f;
+        }
+
+        .mercado-card .product-price {
+            color: #2d3272;
+        }
+
+        .mercado-card .btn-buy {
+            background: #2d3272;
+        }
+
+        .mercado-card .btn-buy:hover {
+            background: #1b1f55;
+        }
+
+        .tiktok-card .product-price {
+            color: #010101;
+        }
+
+        .tiktok-card .btn-buy {
+            background: #010101;
+        }
+
+        .tiktok-card .btn-buy:hover {
+            background: #333333;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #a38871;
+            border-top: 1px dashed #d4b9a8;
+            padding-top: 20px;
+        }
+
+        .footer a {
+            color: #cc6734;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* celular: duas colunas garantidas */
+        @media (max-width: 500px) {
+            .tabs-row {
+                gap: 12px;
+            }
+            .tab {
+                width: 65px;
+                height: 65px;
+            }
+            .tab img {
+                width: 38px;
+                height: 38px;
+            }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="brand">
+        <h1>
+            achadinhos do Explodiu na net
+            <i class="fa-solid fa-bomb"></i>
+        </h1>
+        <p>🧨 ofertas que detonam o bolso</p>
+    </div>
+
+    <!-- Abas lado a lado (ícones) -->
+    <div class="tabs-row">
+        <div class="tab active" id="tab-shopee">
+            <img src="https://cdn.simpleicons.org/shopee/ee4d2d" alt="Shopee">
+        </div>
+        <div class="tab" id="tab-mercado">
+            <img src="https://i.ibb.co/Cs51TKYQ/Picsart-26-03-12-03-35-01-057.png" alt="Mercado Livre">
+        </div>
+        <div class="tab" id="tab-tiktok">
+            <img src="https://i.ibb.co/qFkBHbsT/Picsart-26-03-12-03-42-04-144.png" alt="TikTok">
+        </div>
+    </div>
+
+    <!-- Barra de busca -->
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Buscar produtos em todas as lojas...">
+        </div>
+    </div>
+
+    <!-- Grids de produtos -->
+    <div id="shopee-grid" class="product-grid active"></div>
+    <div id="mercado-grid" class="product-grid"></div>
+    <div id="tiktok-grid" class="product-grid"></div>
+
+    <div class="footer">
+        🧨 cada compra via nossos links ajuda o canal a explodir | <a href="#">@explodiunanet</a>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- PRODUTOS (substitua pelos seus links de afiliado) -----
+        const shopeeProducts = [
+            { title: "Smartwatch Xiaomi S3", price: 189.90, link: "https://shopee.com.br/smartwatch-link", icon: "fa-regular fa-clock" },
+            { title: "Fone JBL Tune 510BT", price: 229.90, link: "https://shopee.com.br/fone-jbl-link", icon: "fa-solid fa-headphones" },
+            { title: "Carregador Turbo 20W", price: 39.90, link: "https://shopee.com.br/carregador-link", icon: "fa-solid fa-bolt" },
+            { title: "Camiseta Nike Dri-FIT", price: 89.90, link: "https://shopee.com.br/camiseta-link", icon: "fa-solid fa-shirt" },
+            { title: "Kit 3 Películas", price: 19.90, link: "https://shopee.com.br/pelicula-link", icon: "fa-solid fa-mobile-screen" },
+            { title: "Mochila Notebook", price: 119.90, link: "https://shopee.com.br/mochila-link", icon: "fa-solid fa-bag-shopping" }
+        ];
+
+        const mercadoProducts = [
+            { title: "Kindle 11ª geração", price: 449.00, link: "https://mercadolivre.com.br/kindle-link", icon: "fa-solid fa-book" },
+            { title: "Air Fryer Mondial 4L", price: 359.90, link: "https://mercadolivre.com.br/airfryer-link", icon: "fa-solid fa-utensils" },
+            { title: "Tênis Adidas Run 70s", price: 209.99, link: "https://mercadolivre.com.br/tenis-link", icon: "fa-solid fa-shoe-prints" },
+            { title: "Mouse G403", price: 189.00, link: "https://mercadolivre.com.br/mouse-link", icon: "fa-solid fa-computer-mouse" },
+            { title: "Panela de Pressão Elétrica", price: 279.90, link: "https://mercadolivre.com.br/panela-link", icon: "fa-solid fa-kitchen-set" },
+            { title: "Caixa de Som JBL Flip 6", price: 549.00, link: "https://mercadolivre.com.br/jbl-link", icon: "fa-solid fa-music" }
+        ];
+
+        const tiktokProducts = [
+            { title: "Organizador de Maquiagem", price: 79.90, link: "https://tiktok.com/link-exemplo", icon: "fa-solid fa-bag-shopping" },
+            { title: "Garrafa Térmica Personalizada", price: 45.90, link: "https://tiktok.com/link-exemplo", icon: "fa-solid fa-bottle-water" },
+            { title: "Camiseta Estampada Viral", price: 59.90, link: "https://tiktok.com/link-exemplo", icon: "fa-solid fa-shirt" },
+            { title: "Luminária Led Fita", price: 29.90, link: "https://tiktok.com/link-exemplo", icon: "fa-solid fa-lightbulb" },
+            { title: "Kit Canetas Hidrográficas", price: 22.90, link: "https://tiktok.com/link-exemplo", icon: "fa-solid fa-pen" },
+            { title: "Película Privacidade", price: 18.90, link: "https://tiktok.com/link-exemplo", icon: "fa-solid fa-mobile-screen" }
+        ];
+
+        // URLs das logos
+        const logoUrls = {
+            shopee: "https://cdn.simpleicons.org/shopee/ee4d2d",
+            mercado: "https://i.ibb.co/Cs51TKYQ/Picsart-26-03-12-03-35-01-057.png",
+            tiktok: "https://i.ibb.co/qFkBHbsT/Picsart-26-03-12-03-42-04-144.png"
+        };
+
+        // Elementos DOM
+        const tabShopee = document.getElementById('tab-shopee');
+        const tabMercado = document.getElementById('tab-mercado');
+        const tabTiktok = document.getElementById('tab-tiktok');
+        const gridShopee = document.getElementById('shopee-grid');
+        const gridMercado = document.getElementById('mercado-grid');
+        const gridTiktok = document.getElementById('tiktok-grid');
+        const searchInput = document.getElementById('searchInput');
+
+        // Armazenar todos os cards e suas lojas
+        let allCards = []; // cada objeto: { element, platform, title }
+
+        // Função para criar card com logo
+        function createCard(product, platform) {
+            const card = document.createElement('div');
+            card.className = `product-card ${platform === 'mercado' ? 'mercado-card' : platform === 'tiktok' ? 'tiktok-card' : ''}`;
+            card.setAttribute('data-title', product.title.toLowerCase());
+
+            // Adiciona a logo da loja
+            const logoDiv = document.createElement('div');
+            logoDiv.className = 'store-logo';
+            logoDiv.innerHTML = `<img src="${logoUrls[platform]}" alt="${platform}">`;
+
+            card.innerHTML = `
+                <div class="product-icon"><i class="${product.icon}"></i></div>
+                <h3 class="product-title">${product.title}</h3>
+                <div class="product-price">${product.price.toFixed(2).replace('.', ',')}</div>
+                <a href="${product.link}" target="_blank" rel="noopener" class="btn-buy">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> COMPRAR
+                </a>
+            `;
+            card.prepend(logoDiv); // adiciona a logo no início do card
+            return card;
+        }
+
+        // Preencher grids e armazenar cards
+        shopeeProducts.forEach(p => {
+            const card = createCard(p, 'shopee');
+            gridShopee.appendChild(card);
+            allCards.push({ element: card, platform: 'shopee', title: p.title.toLowerCase() });
+        });
+
+        mercadoProducts.forEach(p => {
+            const card = createCard(p, 'mercado');
+            gridMercado.appendChild(card);
+            allCards.push({ element: card, platform: 'mercado', title: p.title.toLowerCase() });
+        });
+
+        tiktokProducts.forEach(p => {
+            const card = createCard(p, 'tiktok');
+            gridTiktok.appendChild(card);
+            allCards.push({ element: card, platform: 'tiktok', title: p.title.toLowerCase() });
+        });
+
+        // Função para ativar apenas o grid da aba selecionada
+        function setActiveGrid(platform) {
+            gridShopee.classList.remove('active');
+            gridMercado.classList.remove('active');
+            gridTiktok.classList.remove('active');
+
+            if (platform === 'shopee') {
+                gridShopee.classList.add('active');
+            } else if (platform === 'mercado') {
+                gridMercado.classList.add('active');
+            } else if (platform === 'tiktok') {
+                gridTiktok.classList.add('active');
+            }
+        }
+
+        // Função para ativar todos os grids (para busca)
+        function activateAllGrids() {
+            gridShopee.classList.add('active');
+            gridMercado.classList.add('active');
+            gridTiktok.classList.add('active');
+        }
+
+        // Função para mostrar/esconder cards baseado no termo de busca
+        function filterProducts(term) {
+            term = term.toLowerCase().trim();
+
+            if (term === '') {
+                // Se busca vazia, volta ao estado normal: só o grid ativo, todos os cards desse grid visíveis
+                // Primeiro, esconde todos os cards de todos os grids
+                allCards.forEach(item => {
+                    item.element.classList.remove('hidden');
+                });
+                // Depois, reaplica a aba ativa
+                const activeTab = document.querySelector('.tab.active');
+                if (activeTab.id === 'tab-shopee') {
+                    setActiveGrid('shopee');
+                    // Esconde cards que não são da shopee
+                    allCards.forEach(item => {
+                        if (item.platform !== 'shopee') item.element.classList.add('hidden');
+                    });
+                } else if (activeTab.id === 'tab-mercado') {
+                    setActiveGrid('mercado');
+                    allCards.forEach(item => {
+                        if (item.platform !== 'mercado') item.element.classList.add('hidden');
+                    });
+                } else if (activeTab.id === 'tab-tiktok') {
+                    setActiveGrid('tiktok');
+                    allCards.forEach(item => {
+                        if (item.platform !== 'tiktok') item.element.classList.add('hidden');
+                    });
+                }
+            } else {
+                // Com termo de busca: ativa todos os grids e filtra cards de todas as lojas
+                activateAllGrids();
+                allCards.forEach(item => {
+                    if (item.title.includes(term)) {
+                        item.element.classList.remove('hidden');
+                    } else {
+                        item.element.classList.add('hidden');
+                    }
+                });
+            }
+        }
+
+        // Função para ativar aba e resetar busca
+        function activateTab(platform) {
+            // Atualizar classes das abas
+            tabShopee.classList.remove('active');
+            tabMercado.classList.remove('active');
+            tabTiktok.classList.remove('active');
+
+            if (platform === 'shopee') {
+                tabShopee.classList.add('active');
+            } else if (platform === 'mercado') {
+                tabMercado.classList.add('active');
+            } else if (platform === 'tiktok') {
+                tabTiktok.classList.add('active');
+            }
+
+            // Limpar input de busca
+            searchInput.value = '';
+            // Aplicar filtro vazio (volta ao estado normal da aba)
+            filterProducts('');
+        }
+
+        // Eventos
+        tabShopee.addEventListener('click', () => activateTab('shopee'));
+        tabMercado.addEventListener('click', () => activateTab('mercado'));
+        tabTiktok.addEventListener('click', () => activateTab('tiktok'));
+
+        searchInput.addEventListener('input', (e) => {
+            filterProducts(e.target.value);
+        });
+
+        // Iniciar com shopee ativo
+        activateTab('shopee');
+    })();
+</script>
+
+<!-- 
+    ✅ ALTERAÇÕES REALIZADAS:
+    - Barra de busca agora pesquisa em todas as lojas simultaneamente.
+    - Cada produto exibe a logo da loja correspondente no canto superior direito.
+    - Ao digitar na busca, todas as grids são ativadas e apenas os produtos que correspondem são exibidos.
+    - Ao clicar em uma aba, a busca é limpa e volta a mostrar apenas os produtos daquela loja.
+-->
+</body>
+</html>
